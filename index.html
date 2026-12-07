@@ -434,49 +434,6 @@ window.addEventListener("pointermove", (event) => {
 });
 
 
-/* 3D GLASS CARD */
-
-const idCard = document.getElementById("idCard");
-
-idCard.addEventListener("pointermove", (e) => {
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const rect = idCard.getBoundingClientRect();
-
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const dx = (x - rect.width / 2) / (rect.width / 2);
-    const dy = (y - rect.height / 2) / (rect.height / 2);
-
-    const rotateY = -dx * 12;
-    const rotateX = dy * 12;
-
-    const moveX = -dx * 9;
-    const moveY = -dy * 9;
-
-    idCard.style.transform = `
-        perspective(1000px)
-        translate3d(${moveX}px, ${moveY}px, 0)
-        rotateX(${rotateX}deg)
-        rotateY(${rotateY}deg)
-    `;
-
-});
-
-idCard.addEventListener("pointerleave", () => {
-
-    idCard.style.transform = `
-        perspective(1000px)
-        translate3d(0,0,0)
-        rotateX(0deg)
-        rotateY(0deg)
-    `;
-
-});
-
-
 /* GLOBAL INTERACTIVE STARS */
 
 const starCanvas = document.getElementById("backgroundStars");
