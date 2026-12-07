@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,26 +11,18 @@
     src: url("mostwanted(1).ttf") format("truetype");
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html, body {
-    width: 100%;
-    min-height: 100%;
     margin: 0;
+    width: 100%;
+    height: 100%;
     background: #000;
+    overflow: hidden;
+    cursor: crosshair;
 }
 
-body {
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    overflow-x: hidden;
-}
-
-/* BACKGROUND VIDEO */
-
+/* video, a bit crushed and dirty so it feels like a tape */
 #background {
     position: fixed;
     inset: 0;
@@ -39,39 +30,66 @@ body {
     height: 100%;
     object-fit: cover;
     z-index: 0;
+    filter: saturate(.7) contrast(1.15) brightness(.75);
 }
-
-/* GLOBAL STARS */
 
 #backgroundStars {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
     z-index: 1;
     pointer-events: none;
 }
 
-/* MAIN CONTENT */
+/* film grain + scanlines + vignette */
+.grain {
+    position: fixed;
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    z-index: 3;
+    pointer-events: none;
+    opacity: .16;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain .6s steps(6) infinite;
+}
+@keyframes grain {
+    0%   { transform: translate(0,0); }
+    20%  { transform: translate(-4%,3%); }
+    40%  { transform: translate(3%,-5%); }
+    60%  { transform: translate(-6%,-2%); }
+    80%  { transform: translate(5%,4%); }
+    100% { transform: translate(0,0); }
+}
 
+.scan {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px),
+        radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75) 100%);
+}
+
+/* layout: title sits a little above center */
 .content {
     position: relative;
     z-index: 2;
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    padding: 30px 15px;
+    padding: 0 16px 6vh;
 }
 
-/* RGB TITLE */
-
+/* RGB TITLE (channels blend with screen = real chromatic split) */
 .title-wrap {
     position: relative;
     display: grid;
     place-items: center;
-    margin-bottom: 28px;
+    margin-bottom: 5vh;
+    isolation: isolate;
 }
 
 .title-wrap h1,
@@ -84,143 +102,121 @@ body {
     white-space: nowrap;
     margin: 0;
     pointer-events: none;
+    letter-spacing: -.01em;
 }
 
 .title-wrap h1 {
     z-index: 5;
-    color: white;
-    text-shadow: 0 5px 22px rgba(0,0,0,.4);
+    color: #f2f2f2;
+    mix-blend-mode: screen;
 }
 
 .rgb-layer {
-    z-index: 2;
     opacity: 0;
-    transition:
-        transform .35s cubic-bezier(.2,.8,.2,1),
-        opacity .15s ease;
+    mix-blend-mode: screen;
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .15s;
     will-change: transform;
 }
+.rgb-red   { color: #f00; }
+.rgb-green { color: #0f0; }
+.rgb-blue  { color: #00f; }
 
-.rgb-red {
-    color: #ff003c;
-    text-shadow: 0 0 12px #ff003c, 0 0 30px #ff003c;
+/* tiny random glitch when the mouse is idle */
+.title-wrap.glitch h1 { animation: tear .22s steps(2) 1; }
+@keyframes tear {
+    0%   { clip-path: inset(10% 0 60% 0); transform: translateX(-8px); }
+    50%  { clip-path: inset(55% 0 12% 0); transform: translateX(7px); }
+    100% { clip-path: none; transform: none; }
 }
 
-.rgb-green {
-    color: #00ff55;
-    text-shadow: 0 0 12px #00ff55, 0 0 30px #00ff55;
-}
-
-.rgb-blue {
-    color: #0066ff;
-    text-shadow: 0 0 12px #0066ff, 0 0 30px #0066ff;
-}
-    
-/* NO OPAQUE PATTERN */
-
-.card-pattern {
-    display: none;
-}
-
-/* SOCIAL LOGOS */
-
+/* socials: loose, slightly crooked, labels on hover */
 .logos {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    gap: clamp(22px, 4vw, 48px);
+    gap: clamp(20px, 4vw, 46px);
 }
 
 .logo {
-    display: grid;
-    place-items: center;
-
-    width: clamp(48px, 5.5vw, 68px);
-    height: clamp(48px, 5.5vw, 68px);
-
-    transform: translateY(0) scale(1);
-    transition: transform .25s ease;
-
+    position: relative;
+    width: clamp(46px, 5.5vw, 64px);
+    height: clamp(46px, 5.5vw, 64px);
+    display: block;
     text-decoration: none;
-    cursor: pointer;
+    transition: transform .2s steps(3);
+    filter: drop-shadow(3px 3px 0 rgba(0,0,0,.6));
 }
+.logo:nth-child(1) { transform: rotate(-5deg); }
+.logo:nth-child(2) { transform: rotate(3deg) translateY(6px); }
+.logo:nth-child(3) { transform: rotate(-2deg) translateY(-4px); }
+.logo:nth-child(4) { transform: rotate(6deg) translateY(4px); }
 
 .logo img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    user-select: none;
     -webkit-user-drag: none;
+    user-select: none;
+    filter: grayscale(1) contrast(1.1);
+    transition: filter .2s;
 }
+.logo:hover { transform: rotate(0) translateY(-8px) scale(1.12); }
+.logo:hover img { filter: none; }
 
-.logo:hover {
-    transform: translateY(-10px) scale(1.15);
+.logo span {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    font: 11px/1 ui-monospace, "Courier New", monospace;
+    letter-spacing: .12em;
+    color: #ddd;
+    opacity: 0;
+    transition: opacity .15s;
+    white-space: nowrap;
 }
+.logo:hover span { opacity: 1; }
 
-/* MOBILE */
+/* corner details */
+.corner {
+    position: fixed;
+    z-index: 6;
+    font: 11px/1 ui-monospace, "Courier New", monospace;
+    letter-spacing: .14em;
+    text-transform: lowercase;
+    color: rgba(255,255,255,.55);
+}
+#clock { left: 18px; bottom: 16px; }
+#mute {
+    right: 18px; bottom: 16px;
+    background: none; border: 0; padding: 0;
+    cursor: pointer; font: inherit; color: inherit;
+}
+#mute:hover { color: #fff; }
 
 @media (max-width: 520px) {
-    .title-wrap h1,
-    .rgb-layer {
-        font-size: clamp(66px, 17vw, 110px);
-    }
-
-    .id-card {
-        width: min(360px, 92vw);
-        padding: 17px;
-        gap: 14px;
-    }
-
-    .card-avatar {
-        width: 76px;
-        height: 76px;
-    }
-
-    .card-name {
-        font-size: 29px;
-    }
-
-    .card-details {
-        font-size: 7px;
-    }
-
-    .logos {
-        gap: 22px;
-    }
-
-    .logo {
-        width: 43px;
-        height: 43px;
-    }
+    .title-wrap h1, .rgb-layer { font-size: clamp(66px, 22vw, 110px); }
+    .logos { gap: 20px; }
+    .logo { width: 44px; height: 44px; }
+    .logo span { display: none; }
 }
 
-/* REDUCED MOTION */
-
 @media (prefers-reduced-motion: reduce) {
-    .logo,
-    .rgb-layer,
-    .id-card {
-        transition: none;
-    }
+    .grain { animation: none; }
+    .title-wrap.glitch h1 { animation: none; }
 }
 </style>
 </head>
 
 <body>
 
-<!-- BACKGROUND VIDEO -->
-
 <video id="background" autoplay muted loop playsinline>
     <source src="background.mp4" type="video/mp4">
 </video>
 
-<!-- FULL SCREEN STARS -->
-
 <canvas id="backgroundStars"></canvas>
 
 <main class="content">
-
-    <!-- RGB TITLE -->
 
     <div class="title-wrap" id="titleWrap">
         <span class="rgb-layer rgb-red">ps4.lol</span>
@@ -229,239 +225,156 @@ body {
         <h1>ps4.lol</h1>
     </div>
 
-    <!-- SOCIAL BUTTONS -->
-
     <div class="logos">
-
-        <a class="logo"
-           href="https://www.instagram.com/seakstoner/"
-           target="_blank"
-           rel="noopener noreferrer">
-            <img src="insta.webp" alt="Instagram">
+        <a class="logo" href="https://www.instagram.com/seakstoner/" target="_blank" rel="noopener noreferrer">
+            <img src="insta.webp" alt="Instagram"><span>insta</span>
         </a>
-
-        <a class="logo"
-           href="https://www.tiktok.com/@MS4wLjABAAAAdTBU2JtioniY3uGwoUt1tLPVNOzfChhAyBzja_IGb8tMxo2a3C1GcrOGeOCYaQy1?@no"
-           target="_blank"
-           rel="noopener noreferrer">
-            <img src="tiktok.webp" alt="TikTok">
+        <a class="logo" href="https://www.tiktok.com/@MS4wLjABAAAAdTBU2JtioniY3uGwoUt1tLPVNOzfChhAyBzja_IGb8tMxo2a3C1GcrOGeOCYaQy1?@no" target="_blank" rel="noopener noreferrer">
+            <img src="tiktok.webp" alt="TikTok"><span>tiktok</span>
         </a>
-
-        <div class="logo">
-            <img src="youtube.png" alt="YouTube">
-        </div>
-
-        <a class="logo"
-           href="https://www.roblox.com/users/3675540/profile"
-           target="_blank"
-           rel="noopener noreferrer">
-            <img src="roblox.webp" alt="Roblox">
+        <!-- put your channel link in href -->
+        <a class="logo" href="#">
+            <img src="youtube.png" alt="YouTube"><span>youtube</span>
         </a>
-
+        <a class="logo" href="https://www.roblox.com/users/3675540/profile" target="_blank" rel="noopener noreferrer">
+            <img src="roblox.webp" alt="Roblox"><span>roblox</span>
+        </a>
     </div>
 
 </main>
 
-<!-- MUSIC -->
+<div class="scan"></div>
+<div class="grain"></div>
+
+<div class="corner" id="clock">--:--</div>
+<button class="corner" id="mute">sound: on</button>
 
 <audio id="music" src="song.mp3" autoplay loop preload="auto"></audio>
 
 <script>
-
-/* MUSIC AUTOPLAY */
-
+/* MUSIC (autoplay, falls back to first interaction) + mute toggle */
 const music = document.getElementById("music");
-
+const muteBtn = document.getElementById("mute");
 music.volume = 1;
 
-music.play().catch(() => {
-    const resumeMusic = () => {
-        music.play().catch(() => {});
+function startMusic() {
+    music.play().catch(() => {
+        const resume = () => {
+            music.play().catch(() => {});
+            ["pointerdown", "keydown", "touchstart"].forEach(t => removeEventListener(t, resume));
+        };
+        ["pointerdown", "keydown", "touchstart"].forEach(t => addEventListener(t, resume));
+    });
+}
+startMusic();
 
-        window.removeEventListener("pointerdown", resumeMusic);
-        window.removeEventListener("keydown", resumeMusic);
-        window.removeEventListener("touchstart", resumeMusic);
-    };
-
-    window.addEventListener("pointerdown", resumeMusic);
-    window.addEventListener("keydown", resumeMusic);
-    window.addEventListener("touchstart", resumeMusic);
+muteBtn.addEventListener("click", () => {
+    music.muted = !music.muted;
+    muteBtn.textContent = "sound: " + (music.muted ? "off" : "on");
 });
 
+/* CLOCK */
+const clock = document.getElementById("clock");
+function tick() {
+    const d = new Date();
+    clock.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+tick();
+setInterval(tick, 10000);
 
 /* RGB MOUSE EFFECT */
-
 const title = document.getElementById("titleWrap");
-
 const red = document.querySelector(".rgb-red");
 const green = document.querySelector(".rgb-green");
 const blue = document.querySelector(".rgb-blue");
-
 const layers = [red, green, blue];
-
 const radius = 400;
 const maxSpread = 65;
+let lastMove = performance.now();
 
-window.addEventListener("pointermove", (event) => {
-
+window.addEventListener("pointermove", (e) => {
+    lastMove = performance.now();
     const rect = title.getBoundingClientRect();
-
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    const dx = event.clientX - centerX;
-    const dy = event.clientY - centerY;
-
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    let intensity = Math.max(0, 1 - distance / radius);
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    const intensity = Math.max(0, 1 - Math.hypot(dx, dy) / radius);
 
     if (intensity <= 0) {
-        layers.forEach(layer => {
-            layer.style.opacity = "0";
-            layer.style.transform = "translate3d(0,0,0)";
-        });
+        layers.forEach(l => { l.style.opacity = "0"; l.style.transform = "none"; });
         return;
     }
 
     const spread = intensity * maxSpread;
-    const angle = Math.atan2(dy, dx);
-
-    const redAngle = angle + 2.1;
-    const greenAngle = angle - 2.0;
-    const blueAngle = angle + 4.1;
-
-    red.style.transform =
-        `translate3d(${Math.cos(redAngle)*spread}px, ${Math.sin(redAngle)*spread}px, 0) rotate(-3deg)`;
-
-    green.style.transform =
-        `translate3d(${Math.cos(greenAngle)*spread}px, ${Math.sin(greenAngle)*spread}px, 0) rotate(3deg)`;
-
-    blue.style.transform =
-        `translate3d(${Math.cos(blueAngle)*spread}px, ${Math.sin(blueAngle)*spread}px, 0) rotate(-2deg)`;
-
-    layers.forEach(layer => {
-        layer.style.opacity = "1";
-    });
-
+    const a = Math.atan2(dy, dx);
+    const set = (el, off, rot) => {
+        el.style.transform =
+            `translate3d(${Math.cos(a + off) * spread}px, ${Math.sin(a + off) * spread}px, 0) rotate(${rot}deg)`;
+        el.style.opacity = "1";
+    };
+    set(red, 2.1, -3);
+    set(green, -2.0, 3);
+    set(blue, 4.1, -2);
 });
 
+/* idle glitch: if the mouse is still, the title tears now and then */
+setInterval(() => {
+    if (performance.now() - lastMove > 2500 && Math.random() < .5) {
+        title.classList.add("glitch");
+        setTimeout(() => title.classList.remove("glitch"), 250);
+    }
+}, 2200);
 
-/* GLOBAL INTERACTIVE STARS */
-
-const starCanvas = document.getElementById("backgroundStars");
-const starCtx = starCanvas.getContext("2d");
-
-let particles = [];
-
-let pointer = {
-    x: -1000,
-    y: -1000
-};
+/* STARS */
+const cv = document.getElementById("backgroundStars");
+const ctx = cv.getContext("2d");
+let stars = [];
+const ptr = { x: -1000, y: -1000 };
 
 function setupStars() {
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    starCanvas.width = window.innerWidth * dpr;
-    starCanvas.height = window.innerHeight * dpr;
-
-    starCanvas.style.width = "100%";
-    starCanvas.style.height = "100%";
-
-    starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const count = Math.min(
-        220,
-        Math.floor(window.innerWidth * window.innerHeight / 5500)
-    );
-
-    particles = Array.from({ length: count }, () => ({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        size: Math.random() * .85 + .2,
-        opacity: Math.random() * .35 + .08,
-        speed: Math.random() * .22 + .035,
-        phase: Math.random() * Math.PI * 2
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = innerWidth * dpr;
+    cv.height = innerHeight * dpr;
+    cv.style.width = "100%";
+    cv.style.height = "100%";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(200, Math.floor(innerWidth * innerHeight / 6500));
+    stars = Array.from({ length: n }, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * .9 + .25,
+        o: Math.random() * .35 + .1,
+        v: Math.random() * .22 + .04,
+        p: Math.random() * 6.28
     }));
-
 }
 
-window.addEventListener("pointermove", e => {
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
-});
+addEventListener("pointermove", e => { ptr.x = e.clientX; ptr.y = e.clientY; });
+document.documentElement.addEventListener("mouseleave", () => { ptr.x = ptr.y = -1000; });
 
-window.addEventListener("pointerleave", () => {
-    pointer.x = -1000;
-    pointer.y = -1000;
-});
-
-function animateStars(time) {
-
-    starCtx.clearRect(
-        0,
-        0,
-        window.innerWidth,
-        window.innerHeight
-    );
-
-    particles.forEach(p => {
-
-        const dx = pointer.x - p.x;
-        const dy = pointer.y - p.y;
-
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        // Cursor repulsion
-
-        if (distance < 115) {
-            const force = (1 - distance / 115) * 1.3;
-
-            p.x -= (dx / (distance || 1)) * force;
-            p.y -= (dy / (distance || 1)) * force;
+function frame(t) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const s of stars) {
+        const dx = ptr.x - s.x, dy = ptr.y - s.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 115) {
+            const f = (1 - d / 115) * 1.3;
+            s.x -= (dx / (d || 1)) * f;
+            s.y -= (dy / (d || 1)) * f;
         }
-
-        // Slow floating
-
-        p.y -= p.speed;
-
-        if (p.y < -3) {
-            p.y = window.innerHeight + 3;
-            p.x = Math.random() * window.innerWidth;
-        }
-
-        // Twinkle
-
-        const twinkle =
-            .7 + Math.sin(time * .001 + p.phase) * .3;
-
-        starCtx.beginPath();
-
-        starCtx.arc(
-            p.x,
-            p.y,
-            p.size,
-            0,
-            Math.PI * 2
-        );
-
-        starCtx.fillStyle =
-            `rgba(255,255,255,${p.opacity * twinkle})`;
-
-        starCtx.fill();
-
-    });
-
-    requestAnimationFrame(animateStars);
-
+        s.y -= s.v;
+        if (s.y < -3) { s.y = innerHeight + 3; s.x = Math.random() * innerWidth; }
+        const tw = .7 + Math.sin(t * .001 + s.p) * .3;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, 6.2832);
+        ctx.fillStyle = `rgba(255,255,255,${s.o * tw})`;
+        ctx.fill();
+    }
+    requestAnimationFrame(frame);
 }
 
 setupStars();
-requestAnimationFrame(animateStars);
-
-window.addEventListener("resize", setupStars);
-
+requestAnimationFrame(frame);
+addEventListener("resize", setupStars);
 </script>
 
 </body>
